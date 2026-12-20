@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My AI Workstation</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#10111b;color:white;padding:20px}
+header{padding:20px 0}
+header h1{font-size:25px}
+header p{color:#aaa;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+button{border:0;border-radius:10px;padding:12px 15px;background:#7655ed;color:white;cursor:pointer}
+h2{font-size:20px;margin:20px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#1c1d2b;padding:18px;border:1px solid #303145;border-radius:15px;cursor:pointer;overflow-wrap:anywhere}
+.card span{font-size:27px}
+.card h3{font-size:15px;margin-top:12px}
+.card p{font-size:12px;color:#aaa;margin-top:7px}
+.panel{background:#1c1d2b;padding:18px;border-radius:15px;margin-top:18px}
+.task{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #333}
+.task input{width:18px;height:18px}
+#message{color:#a995ff;margin-top:15px}
+input[type=text]{width:100%;padding:13px;margin:8px 0 12px;border-radius:8px;border:1px solid #444;background:#292a39;color:white;font-size:15px}
+.light{background:#f2f3fa;color:#171827}
+.light .card,.light .panel{background:white;border-color:#ddd}
+.light .card p,.light header p{color:#666}
+footer{text-align:center;color:#888;font-size:12px;margin:30px 0}
+@media(max-width:350px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="top">
+<h1>🚀 My AI Workstation</h1>
+<button onclick="toggleTheme()">☀️ Theme</button>
+</div>
+<p>Your personal digital workspace</p>
+</header>
+
+<h2>My Projects</h2>
+
+<div class="grid">
+
+<div class="card" onclick="openProject('Music Studio')">
+<span>🎵</span>
+<h3>Music Studio</h3>
+<p>Lyrics, songs and production</p>
+</div>
+
+<div class="card" onclick="openProject('Coding Lab')">
+<span>💻</span>
+<h3>Coding Lab</h3>
+<p>Websites and applications</p>
+</div>
+
+<div class="card" onclick="openProject('Study Center')">
+<span>📚</span>
+<h3>Study Center</h3>
+<p>Notes and exam preparation</p>
+</div>
+
+<div class="card" onclick="openProject('Game Studio')">
+<span>🎮</span>
+<h3>Game Studio</h3>
+<p>Game ideas and development</p>
+</div>
+
+<div class="card" onclick="openProject('Business Ideas')">
+<span>💼</span>
+<h3>Business Ideas</h3>
+<p>Planning and growth</p>
+</div>
+
+<div class="card" onclick="openProject('AI Tools')">
+<span>🤖</span>
+<h3>AI Tools</h3>
+<p>Explore artificial intelligence</p>
+</div>
+
+</div>
+
+<div class="panel">
+<h2>My Daily Tasks</h2>
+
+<div class="task">
+<input type="checkbox" onchange="updateTasks()"> Learn something new
+</div>
+
+<div class="task">
+<input type="checkbox" onchange="updateTasks()"> Work on a project
+</div>
+
+<div class="task">
+<input type="checkbox" onchange="updateTasks()"> Practice coding
+</div>
+
+<p id="progress">Completed: 0/3</p>
+</div>
+
+<div class="panel">
+<h2>➕ Add New Project</h2>
+
+<input id="projectName" type="text" placeholder="Project name">
+
+<input id="projectDescription" type="text" placeholder="Project description">
+
+<button type="button" onclick="addProject()">Add Project</button>
+</div>
+
+<p id="message">Welcome to your workstation!</p>
+
+<footer>Made with ❤️ using HTML, CSS and JavaScript</footer>
+
+<script>
+
+function openProject(name){
+document.getElementById("message").innerText =
+"Opening: " + name + " 🚀";
+}
+
+function toggleTheme(){
+document.body.classList.toggle("light");
+
+localStorage.setItem(
+"theme",
+document.body.classList.contains("light") ? "light" : "dark"
+);
+}
+
+function updateTasks(){
+let checks = document.querySelectorAll(".task input");
+let total = 0;
+
+checks.forEach((item,index)=>{
+localStorage.setItem("task"+index,item.checked);
+if(item.checked) total++;
+});
+
+document.getElementById("progress").innerText =
+"Completed: "+total+"/3";
+}
+
+function addProject(){
+
+let name = document.getElementById("projectName").value.trim();
+let description = document.getElementById("projectDescription").value.trim();
+
+if(!name || !description){
+alert("Please fill both fields!");
+return;
+}
+
+try{
+let projects = JSON.parse(localStorage.getItem("myProjects") || "[]");
+
+if(!Array.isArray(projects)) projects = [];
+
+projects.push({name,description});
+
+localStorage.setItem("myProjects",JSON.stringify(projects));
+
+document.getElementById("projectName").value = "";
+document.getElementById("projectDescription").value = "";
+
+showProjects();
+
+document.getElementById("message").innerText =
+"Project added successfully! 🎉";
+
+}catch(error){
+alert("Saving error: "+error.message);
+}
+
+}
+
+function showProjects(){
+
+let grid = document.querySelector(".grid");
+
+grid.querySelectorAll(".custom-project").forEach(card=>card.remove());
+
+let projects = JSON.parse(localStorage.getItem("myProjects") || "[]");
+
+projects.forEach(project=>{
+
+let card = document.createElement("div");
+card.className = "card custom-project";
+
+let heading = document.createElement("h3");
+heading.textContent = "📁 " + project.name;
+
+let description = document.createElement("p");
+description.textContent = project.description;
+
+card.appendChild(heading);
+card.appendChild(description);
+
+grid.appendChild(card);
+
+});
+
+}
+
+window.onload = function(){
+
+let checks = document.querySelectorAll(".task input");
+
+checks.forEach((item,index)=>{
+item.checked = localStorage.getItem("task"+index) === "true";
+});
+
+updateTasks();
+
+if(localStorage.getItem("theme")==="light"){
+document.body.classList.add("light");
+}
+
+showProjects();
+
+};
+
+</script>
+</body>
+</html>
